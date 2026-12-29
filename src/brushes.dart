@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drawlite_dart/drawlite.dart'
     show Color;
 
@@ -45,8 +47,11 @@ class BrushStroke {
     late double weight;
     late int brushId;
     List<double> points = [];
+    late int seed;
     
-    BrushStroke(this.color, this.weight, this.brushId);
+    BrushStroke(this.color, this.weight, this.brushId) {
+        seed = Random().nextInt(1 << 32);
+    }
 
     void render() {
         switch (this.brushId) {
@@ -76,8 +81,14 @@ class Marker {
 }
 
 class SprayCan {
+    static double _rand(Random rng, double a, double b) {
+        return a + rng.nextDouble() * (b - a);
+    }
+
     static void render(BrushStroke strokeInfo) {
         final path = strokeInfo.points;
+        final rng = Random(strokeInfo.seed);
+        final halfWeight = strokeInfo.weight / 2;
 
         dl.stroke(strokeInfo.color);
         dl.strokeWeight(1);
@@ -85,16 +96,16 @@ class SprayCan {
         if (path.length == 2) {
             for (int i = 0; i < 10; i++) {
                 dl.point(
-                    path[0] + dl.random(-strokeInfo.weight/2, strokeInfo.weight/2),
-                    path[1] + dl.random(-strokeInfo.weight/2, strokeInfo.weight/2)
+                    path[0] + _rand(rng, -halfWeight, halfWeight),
+                    path[1] + _rand(rng, -halfWeight, halfWeight)
                 );
             }
         } else {
             for (var j = 0; j < path.length - 2; j += 2) {
                 for (int i = 0; i < 10; i++) {
                     dl.point(
-                        path[j] + dl.random(-strokeInfo.weight/2, strokeInfo.weight/2),
-                        path[j+1] + dl.random(-strokeInfo.weight/2, strokeInfo.weight/2)
+                        path[j] + _rand(rng, -halfWeight, halfWeight),
+                        path[j+1] + _rand(rng, -halfWeight, halfWeight)
                     );
                 }
             }
